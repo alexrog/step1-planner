@@ -7,7 +7,9 @@ let pending = []; // changes not yet confirmed by the server
 let saving = false;
 let tab = "today";
 let openDays = new Set();
-const CACHE = "step1-cache";
+let me = null; // signed-in name
+try { me = localStorage.getItem("step1-user"); localStorage.removeItem("step1-cache"); } catch {}
+const cacheKey = () => "step1-cache:" + (me || "");
 
 const SRC = {
   micro: { name: "Sketchy Micro", cls: "micro" },
@@ -22,7 +24,7 @@ const withDefaults = (st) => {
 };
 
 function cache() {
-  try { localStorage.setItem(CACHE, JSON.stringify({ state, version, pending })); } catch {}
+  try { if (me) localStorage.setItem(cacheKey(), JSON.stringify({ state, version, pending })); } catch {}
 }
 
 async function api(method, body) {
@@ -37,11 +39,18 @@ async function api(method, body) {
 
 async function load() {
   try {
-    const c = JSON.parse(localStorage.getItem(CACHE) || "null");
-    if (c && c.state) { state = withDefaults(c.state); version = c.version; pending = c.pending || []; render(); }
+    const c = me ? JSON.parse(localStorage.getItem(cacheKey()) || "null") : null;
+    if (c && c.state) { state = withDefaults(c.state); version = c.version; pending = c.pending || []; showName(); render(); }
   } catch {}
   try {
     const { data } = await api("GET");
+    if (data.name !== me) {
+      // signed in as someone else on this device: never mix in another person's unsaved changes
+      me = data.name;
+      try { localStorage.setItem("step1-user", me); } catch {}
+      pending = [];
+    }
+    showName();
     let base = withDefaults(data.state);
     for (const op of pending) base = applyOp(base, op);
     state = base;
@@ -105,6 +114,11 @@ async function refresh() {
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
 setInterval(refresh, 60000);
+
+function showName() {
+  const el = document.getElementById("who");
+  if (el) el.textContent = me || "";
+}
 
 function setSync(s) {
   const el = document.getElementById("sync");
@@ -382,8 +396,9 @@ function renderSettings(plan, today) {
     </ul>
   </section>
   <section class="card">
-    <h2>Your devices</h2>
-    <p class="muted">Your progress is saved online, so you can open this on your phone, laptop or iPad and see the same thing. On iPhone, tap Share → Add to Home Screen to get an app icon.</p>
+    <h2>Your account</h2>
+    <p class="muted">Signed in as <b>${esc(me || "")}</b>. Your plan and progress are saved online, so sign in with the same name on your phone, laptop or iPad and you'll see the same thing. On iPhone, tap Share → Add to Home Screen to get an app icon.</p>
+    <button class="signout" id="signout">Sign out</button>
   </section>`;
 }
 
@@ -446,11 +461,20 @@ document.getElementById("view").addEventListener("click", (e) => {
     change({ t: "settings", patch: { offWeekdays: next } });
   } else if (t.dataset.rmoff) {
     change({ t: "settings", patch: { offDates: s.offDates.filter((d) => d !== t.dataset.rmoff) } });
+  } else if (t.id === "signout") {
+    signOut();
   } else if (t.id === "addoff") {
     const d = document.getElementById("newoff").value;
     if (d && !s.offDates.includes(d)) change({ t: "settings", patch: { offDates: [...s.offDates, d] } });
   }
 });
+
+async function signOut() {
+  if (pending.length && !confirm("Some changes haven't saved yet. Sign out anyway?")) return;
+  try { await fetch("/api/logout", { method: "POST", headers: { "x-requested-with": "step1" } }); } catch {}
+  try { localStorage.removeItem(cacheKey()); localStorage.removeItem("step1-user"); } catch {}
+  location.href = "/login";
+}
 
 // re-draw after midnight so "today" moves on
 let shownDay = localToday();

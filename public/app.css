@@ -132,7 +132,7 @@ details.peek[open] summary::after { content: "Hide"; }
 .addoff { display: flex; gap: 8px; margin: 10px 0 6px; }
 .addoff input { flex: 1; }
 .addoff button, .login-card button { border: 0; background: var(--brand); color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 600; }
-input[type=date], input[type=number], input[type=password] { font: inherit; font-size: 16px; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); min-width: 0; }
+input[type=date], input[type=number], input[type=password], input[type=text] { font: inherit; font-size: 16px; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); min-width: 0; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .field:last-child { border-bottom: 0; }
 .field span { display: flex; flex-direction: column; }
@@ -150,3 +150,12 @@ body.login { display: grid; place-items: center; min-height: 100vh; padding: 20p
 .login-card h1 { margin: 4px 0 0; font-size: 24px; }
 .login-card p { margin: 0; color: var(--muted); font-size: 14px; }
 .err { color: #b3261e !important; }
+.seg { display: flex; background: #f0ebe3; border-radius: 10px; padding: 3px; }
+.seg button { flex: 1; border: 0; background: none; padding: 8px 0; border-radius: 8px; font-size: 14px; color: var(--muted); }
+.seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.login-card .seg button { background: none; color: var(--muted); font-weight: 400; padding: 8px 0; }
+.login-card .seg button.on { background: #fff; color: var(--ink); font-weight: 600; }
+.login-card button:disabled { opacity: .6; }
+.who { font-size: 13px; color: var(--muted); margin-right: 10px; }
+.top-right { display: flex; align-items: center; }
+.signout { border: 1.5px solid var(--line); background: #fff; padding: 9px 14px; border-radius: 10px; font-weight: 600; margin-top: 6px; }

@@ -8,20 +8,56 @@
 <link rel="icon" href="/icon.svg">
 </head>
 <body class="login">
-<form id="f" class="login-card">
+<form id="f" class="login-card" novalidate>
   <div class="login-mark">S1</div>
   <h1>Step 1 Plan</h1>
-  <p>Enter the password once. This device will remember it.</p>
-  <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
-  <button type="submit">Open my plan</button>
-  <p id="err" class="err" hidden>That password didn't work. Try again?</p>
+  <div class="seg" role="tablist">
+    <button type="button" data-mode="in" class="on">Sign in</button>
+    <button type="button" data-mode="up">Create account</button>
+  </div>
+  <p id="lede">Welcome back. This device will remember you.</p>
+  <input id="name" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your name">
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+  <input id="invite" type="password" autocomplete="off" placeholder="Invite code" hidden>
+  <button type="submit" id="go">Sign in</button>
+  <p id="err" class="err" hidden></p>
 </form>
 <script>
-document.getElementById("f").addEventListener("submit", async (e) => {
+let mode = "in";
+const $ = (id) => document.getElementById(id);
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
+  $("invite").hidden = m === "in";
+  $("go").textContent = m === "in" ? "Sign in" : "Create my plan";
+  $("pw").autocomplete = m === "in" ? "current-password" : "new-password";
+  $("lede").textContent = m === "in"
+    ? "Welcome back. This device will remember you."
+    : "Pick a name and password you'll remember. The invite code comes from whoever shared this with you.";
+  $("err").hidden = true;
+}
+document.querySelector(".seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.mode); });
+$("f").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: document.getElementById("pw").value }) });
-  if (r.ok) location.href = "/";
-  else document.getElementById("err").hidden = false;
+  $("go").disabled = true;
+  const body = { name: $("name").value, password: $("pw").value, invite: $("invite").value };
+  try {
+    const r = await fetch(mode === "in" ? "/api/login" : "/api/signup", {
+      method: "POST", headers: { "content-type": "application/json", "x-requested-with": "step1" }, body: JSON.stringify(body),
+    });
+    const out = await r.json().catch(() => ({}));
+    if (r.ok) {
+      try { localStorage.setItem("step1-user", out.name); } catch {}
+      location.href = "/";
+      return;
+    }
+    $("err").textContent = out.error || "Something went wrong. Try again?";
+    $("err").hidden = false;
+  } catch {
+    $("err").textContent = "Couldn't reach the server. Check your connection?";
+    $("err").hidden = false;
+  }
+  $("go").disabled = false;
 });
 </script>
 </body>

@@ -1,6 +1,13 @@
 # Step 1 Plan
 
-A daily Step 1 study planner at step1.alexrog.com: a Cloudflare Worker (`worker/index.js`) serving `public/`, with progress kept in one Durable Object so it's the same on every device.
+A daily Step 1 study planner at step1.alexrog.com for a few friends: a Cloudflare Worker (`worker/index.js`) serving `public/`.
+
+## Accounts
+
+- Each person signs up with a name, a password and the **invite code**. The invite code is the `SITE_PASSWORD` secret, so only people you give it to can sign up. After that they sign in with name and password only.
+- Each account is its own Durable Object (`user:<name>`) holding a PBKDF2 password hash, that person's sign-in sessions (one per device, a year long) and their plan. Nobody can see anyone else's plan.
+- Names are case-insensitive. There's no password reset yet. If someone forgets, the simplest fix is a new account under a new name.
+- Changing `SITE_PASSWORD` only changes the code for new sign-ups. Existing accounts keep working.
 
 ## What it does
 
@@ -17,7 +24,7 @@ The plan is never stored. It's computed in `public/schedule.js` from her setting
 
 ```bash
 npm install
-echo "SITE_PASSWORD=test" > .dev.vars   # local only
+echo "SITE_PASSWORD=test" > .dev.vars   # local invite code
 npm run dev                             # http://127.0.0.1:5190
 npm test                                # checks the scheduling logic
 ```
@@ -26,7 +33,7 @@ npm test                                # checks the scheduling logic
 
 ```bash
 npx wrangler login
-npx wrangler secret put SITE_PASSWORD   # the password she'll type once per device
+npx wrangler secret put SITE_PASSWORD   # the invite code for creating accounts
 npm run deploy                          # also creates the step1.alexrog.com custom domain
 ```
 
