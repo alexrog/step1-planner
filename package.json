@@ -1,0 +1,13 @@
+{
+  "name": "step1-planner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 5190",
+    "deploy": "wrangler deploy",
+    "test": "node test/schedule.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.151.0"
+  }
+}

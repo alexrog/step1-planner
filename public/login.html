@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Step 1 Plan</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="/icon.svg">
+</head>
+<body class="login">
+<form id="f" class="login-card">
+  <div class="login-mark">S1</div>
+  <h1>Step 1 Plan</h1>
+  <p>Enter the password once. This device will remember it.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
+  <button type="submit">Open my plan</button>
+  <p id="err" class="err" hidden>That password didn't work. Try again?</p>
+</form>
+<script>
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: document.getElementById("pw").value }) });
+  if (r.ok) location.href = "/";
+  else document.getElementById("err").hidden = false;
+});
+</script>
+</body>
+</html>

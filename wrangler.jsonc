@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "step1-planner",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // every request goes through the worker so the password gate runs first
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash"
+  },
+  "durable_objects": {
+    // her whole plan state lives in one Durable Object
+    "bindings": [{ "name": "PLAN", "class_name": "Plan" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Plan"] }],
+  // needs the SITE_PASSWORD secret: `npx wrangler secret put SITE_PASSWORD`
+  "routes": [{ "pattern": "step1.alexrog.com", "custom_domain": true }]
+}
